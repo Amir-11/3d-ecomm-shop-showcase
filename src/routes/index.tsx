@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Configurator } from "@/components/aero/Configurator";
+import { Sections } from "@/components/aero/Sections";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -13,5 +14,14 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Configurator,
+  component: Home,
 });
+
+function Home() {
+  return (
+    <main>
+      <Configurator />
+      <Sections />
+    </main>
+  );
+}

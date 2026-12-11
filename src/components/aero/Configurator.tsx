@@ -76,6 +76,15 @@ export function Configurator() {
     window.history.replaceState(null, "", `#b=${encodeBuild(build)}`);
   }, [build]);
 
+  useEffect(() => {
+    const onHash = () => {
+      const b = decodeBuild(window.location.hash.replace(/^#b=/, ""));
+      if (b) setBuild(b);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   const setCam = (v: CameraView) => {
     setView(v);
     setViewNonce((n) => n + 1);
@@ -113,9 +122,10 @@ export function Configurator() {
   };
 
   const share = async () => {
-    const ok = await copyText(window.location.href);
+    const link = `${window.location.origin}${window.location.pathname}#b=${encodeBuild(build)}`;
+    const ok = await copyText(link);
     if (ok) toast.success("Build link copied", { description: "Anyone with the link sees this exact colorway." });
-    else toast.error("Couldn't access the clipboard", { description: window.location.href });
+    else toast.error("Couldn't access the clipboard", { description: link });
   };
 
   const copySummary = async () => {
@@ -125,7 +135,7 @@ export function Configurator() {
   };
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-background text-foreground">
+    <section id="configure" className="relative h-dvh min-h-[640px] w-full overflow-hidden bg-background text-foreground">
       <div className="absolute inset-x-0 top-0 bottom-[44dvh] lg:right-[25rem] lg:bottom-0" data-testid="viewport">
         <Suspense fallback={<div className="grid h-full place-items-center font-mono text-xs text-muted-foreground">BOOTING SYS.3D…</div>}>
           <SneakerScene
@@ -159,25 +169,23 @@ export function Configurator() {
             BUILT BY UPGRADRRR
           </a>
         </div>
-        <nav className="ml-auto hidden items-center gap-1 rounded-full hud-panel p-1 md:flex" aria-label="Presets">
-          {PRESETS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => applyPreset(p.id)}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                activePreset === p.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {p.name}
-            </button>
+        <nav className="ml-auto hidden items-center gap-6 text-xs font-medium text-muted-foreground md:flex" aria-label="Site">
+          {[
+            ["Technology", "#technology"],
+            ["How it works", "#how"],
+            ["Colorways", "#colorways"],
+            ["FAQ", "#faq"],
+          ].map(([label, href]) => (
+            <a key={href} href={href} className="transition-colors hover:text-foreground">
+              {label}
+            </a>
           ))}
         </nav>
         <button
           onClick={() => setGuideStep(0)}
           className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground md:ml-0"
         >
-          <HelpCircle className="size-3.5" /> How it works
+          <HelpCircle className="size-3.5" /> Guide
         </button>
         <button
           onClick={share}
@@ -211,6 +219,10 @@ export function Configurator() {
           <span className="text-foreground">{weight} g</span>
         </div>
       </aside>
+
+      <a href="#technology" className="absolute bottom-24 left-1/2 z-10 hidden -translate-x-1/2 animate-bounce font-mono text-[10px] tracking-widest text-muted-foreground hover:text-foreground lg:left-[calc((100%-25rem)/2)] lg:bottom-20">
+        SCROLL ↓
+      </a>
 
       {/* hotspot detail */}
       {activeHotspot && (
@@ -290,6 +302,23 @@ export function Configurator() {
 
         {tab === "design" ? (
           <div className="flex-1 space-y-5 overflow-y-auto p-4">
+            <div>
+              <Label left="QUICK PRESETS" right={activePreset ? "Active" : "Custom"} />
+              <div className="grid grid-cols-3 gap-2">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => applyPreset(p.id)}
+                    className={cn(
+                      "rounded-xl border px-2 py-2 text-[11px] font-medium transition-colors",
+                      activePreset === p.id ? "border-volt text-volt" : "border-border text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div>
               <Label left="BASE COLORWAY" right={BASES[build.base].label} />
               <div className="grid grid-cols-3 gap-2">
@@ -423,7 +452,7 @@ export function Configurator() {
               {activeHotspot && <p className="mt-2 text-xs leading-relaxed text-muted-foreground lg:hidden">{activeHotspot.plain}</p>}
             </div>
             <div className="flex items-center gap-2 rounded-xl bg-secondary/60 p-3 font-mono text-[10px] text-muted-foreground max-lg:hidden">
-              <Keyboard className="size-3.5 shrink-0" /> 1–4 camera · E explode · T callouts · drag orbit · scroll zoom
+              <Keyboard className="size-3.5 shrink-0" /> 1–4 camera · E explode · T callouts · drag to spin
             </div>
           </div>
         )}
@@ -497,7 +526,7 @@ export function Configurator() {
           <p className="text-center font-mono text-[10px] tracking-widest text-muted-foreground">CRAFTED BY UPGRADRRR · MOD-02 // WEBSITES</p>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }
 

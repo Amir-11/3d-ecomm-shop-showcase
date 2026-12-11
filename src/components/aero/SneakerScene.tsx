@@ -220,6 +220,7 @@ function CameraRig({ view, viewNonce }: { view: CameraView; viewNonce: number })
       ref={controls}
       makeDefault
       enablePan={false}
+      enableZoom={false}
       enableDamping
       minDistance={2.8}
       maxDistance={10}

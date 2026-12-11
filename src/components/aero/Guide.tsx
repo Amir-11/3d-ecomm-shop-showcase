@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 
 export const GUIDE_STEPS = [
   { title: "Welcome to AERO // 01", body: "This is a real 3D sneaker you can design yourself. No experience needed — just tap and play." },
-  { title: "Move the shoe", body: "Drag on the shoe to spin it, scroll or pinch to zoom. Use the camera buttons to jump to the side, sole or top." },
+  { title: "Move the shoe", body: "Drag on the shoe to spin it around. Use the camera buttons to jump to the side, sole or top." },
   { title: "Pick your look", body: "In the Design tab, choose a base colorway, then tint the Upper (the fabric part) and the Sole Unit (the bottom) separately." },
   { title: "Choose a material", body: "Each material changes how the shoe looks, feels and weighs — and the price. Every card explains it in plain words." },
   { title: "See inside", body: "Hit “Exploded” to pull the shoe apart. The green dots are tech callouts: tap one to learn what that part does for you." },
