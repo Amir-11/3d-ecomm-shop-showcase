@@ -199,7 +199,6 @@ export function Configurator() {
       <aside className="pointer-events-none absolute top-20 left-4 z-10 hidden font-mono text-[10px] leading-5 tracking-widest text-muted-foreground lg:left-6 lg:block">
         <div className="text-volt">● SYS.3D // AERO-01</div>
         <div>LVL 02 // WEBSITES</div>
-        <div>WOW FACTOR 98/100</div>
         <div>
           FPS <span id="aero-fps" className="text-foreground">--</span> · PBR · GLTF 2.0
         </div>
