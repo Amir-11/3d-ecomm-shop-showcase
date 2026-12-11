@@ -295,7 +295,11 @@ export default function SneakerScene(props: SceneProps & { view: CameraView; vie
         shadows
         dpr={[1, 2]}
         camera={{ position: VIEWS.hero, fov: 35 }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
+        gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping }}
+        onCreated={({ gl, scene }) => {
+          gl.setClearColor(0x000000, 0);
+          scene.background = null;
+        }}
       >
         <color attach="background" args={["#0a0a0d"]} />
         <fog attach="fog" args={["#0a0a0d", 9, 18]} />

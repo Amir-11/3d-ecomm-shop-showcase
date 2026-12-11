@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Boxes, Check, Copy, Cpu, Crosshair, HelpCircle, Info, Keyboard, Lock, Palette, Share2, Sparkles, X } from "lucide-react";
+import { Boxes, Check, Copy, Cpu, Crosshair, HelpCircle, Moon, Sun, Info, Keyboard, Lock, Palette, Share2, Sparkles, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
@@ -63,6 +63,19 @@ export function Configurator() {
   const [hotspot, setHotspot] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
   const [guideStep, setGuideStep] = useState<number | null>(null);
+  const [light, setLight] = useState(false);
+
+  useEffect(() => {
+    setLight(window.localStorage.getItem("aero-theme") === "light");
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("light", light);
+  }, [light]);
+  const toggleTheme = () =>
+    setLight((l) => {
+      window.localStorage.setItem("aero-theme", l ? "dark" : "light");
+      return !l;
+    });
 
   useEffect(() => {
     if (!window.localStorage.getItem("aero-guide-seen")) setGuideStep(0);
@@ -182,8 +195,16 @@ export function Configurator() {
           ))}
         </nav>
         <button
+          onClick={toggleTheme}
+          aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
+          title={light ? "Dark mode" : "Light mode"}
+          className="ml-auto inline-grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground md:ml-0"
+        >
+          {light ? <Moon className="size-4" /> : <Sun className="size-4" />}
+        </button>
+        <button
           onClick={() => setGuideStep(0)}
-          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground md:ml-0"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <HelpCircle className="size-3.5" /> Guide
         </button>
