@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## AERO // 01 configurator
+- Configurator rules (prices, weights, cushion, presets, share codes) live in src/lib/sneaker-config.ts with no React/three imports; tested in src/test/sneaker-config.test.ts.
+- The 3D sneaker is procedural (src/components/aero/SneakerScene.tsx), lazy-loaded on an `ssr: false` route; lighting uses local Lightformers, never remote HDR presets.
+- The build state is shared via the URL hash `#b=<code>`.
