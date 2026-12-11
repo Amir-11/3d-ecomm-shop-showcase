@@ -27,25 +27,25 @@ export const HOTSPOTS = [
   {
     id: "upper",
     label: "Engineered upper",
-    detail: "Zonal knit: tighter in the midfoot for lockdown, open at the toe for airflow.",
+    plain: "The fabric part that wraps your foot — snug in the middle, airy at the toes.", detail: "Zonal knit: tighter in the midfoot for lockdown, open at the toe for airflow.",
     pos: [0.3, 0.45, 0.42],
   },
   {
     id: "heel",
     label: "Heel counter",
-    detail: "Moulded TPU clip stabilises the rearfoot and limits heel slip.",
+    plain: "The firm cup at the back that keeps your heel from slipping out.", detail: "Moulded TPU clip stabilises the rearfoot and limits heel slip.",
     pos: [-1.45, 0.1, 0],
   },
   {
     id: "midsole",
     label: "Midsole foam",
-    detail: "Supercritical foam: 30–39 mm heel stack, 8 mm drop.",
+    plain: "The soft, springy layer under your foot — this is the cushioning.", detail: "Supercritical foam: 30–39 mm heel stack, 8 mm drop.",
     pos: [-0.6, -0.5, 0.45],
   },
   {
     id: "outsole",
     label: "Outsole traction",
-    detail: "Carbon rubber pods with 3.5 mm multi-directional lugs.",
+    plain: "The bottom that touches the ground — grippy rubber that lasts.", detail: "Carbon rubber pods with 3.5 mm multi-directional lugs.",
     pos: [0.9, -0.75, 0.1],
   },
 ] as const;

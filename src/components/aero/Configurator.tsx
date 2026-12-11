@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Boxes, Check, Copy, Cpu, Crosshair, Keyboard, Lock, Palette, Share2, Sparkles, X } from "lucide-react";
+import { Boxes, Check, Copy, Cpu, Crosshair, HelpCircle, Info, Keyboard, Lock, Palette, Share2, Sparkles, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ import {
   type PartId,
 } from "@/lib/sneaker-config";
 import { HOTSPOTS, type CameraView } from "./SneakerScene";
+import { Guide } from "./Guide";
 
 const SneakerScene = lazy(() => import("./SneakerScene"));
 
@@ -61,6 +62,15 @@ export function Configurator() {
   const [callouts, setCallouts] = useState(true);
   const [hotspot, setHotspot] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
+  const [guideStep, setGuideStep] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!window.localStorage.getItem("aero-guide-seen")) setGuideStep(0);
+  }, []);
+  const closeGuide = () => {
+    setGuideStep(null);
+    window.localStorage.setItem("aero-guide-seen", "1");
+  };
 
   useEffect(() => {
     window.history.replaceState(null, "", `#b=${encodeBuild(build)}`);
@@ -164,8 +174,14 @@ export function Configurator() {
           ))}
         </nav>
         <button
+          onClick={() => setGuideStep(0)}
+          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground md:ml-0"
+        >
+          <HelpCircle className="size-3.5" /> How it works
+        </button>
+        <button
           onClick={share}
-          className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground transition-transform hover:scale-[1.03] md:ml-0"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground transition-transform hover:scale-[1.03]"
         >
           <Share2 className="size-3.5" /> Save Build / Share
         </button>
@@ -206,7 +222,8 @@ export function Configurator() {
             </button>
           </div>
           <div className="mt-1 font-display text-2xl font-black">{activeHotspot.label}</div>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{activeHotspot.detail}</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground">{activeHotspot.plain}</p>
+          <p className="mt-2 border-t border-border pt-2 font-mono text-[10px] leading-relaxed text-muted-foreground">TECH: {activeHotspot.detail}</p>
         </div>
       )}
 
@@ -348,6 +365,7 @@ export function Configurator() {
                       <div className="mt-1 font-mono text-[9px] text-muted-foreground">
                         R {f.roughness.toFixed(2)} · M {f.metalness.toFixed(2)}
                       </div>
+                      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{f.plain}</p>
                       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-secondary">
                         <div className="h-full bg-gradient-volt" style={{ width: `${(1 - f.roughness) * 100}%` }} />
                       </div>
@@ -365,14 +383,24 @@ export function Configurator() {
               <Stat label="CUSHION" value={`${cushion}/10`} />
               <Stat label="BASE" value={`$${BASE_PRICE}`} />
             </div>
-            <Meter label="Cushioning" value={cushion / 10} />
-            <Meter label="Responsiveness" value={Math.min(1, (cushion + 1) / 11)} />
-            <Meter label="Lightness" value={Math.max(0, Math.min(1, (340 - weight) / 120))} />
+            <div className="flex gap-2 rounded-xl border border-violet/40 bg-primary/10 p-3 text-xs leading-relaxed">
+              <Info className="mt-0.5 size-4 shrink-0 text-volt" />
+              <span>
+                <strong>In plain words:</strong> this shoe is {cushion >= 8 ? "very soft and bouncy" : cushion >= 6 ? "comfortably cushioned" : "firm and fast"},{" "}
+                {weight < 260 ? "light on your feet" : "solid and sturdy"} — great for {cushion >= 8 ? "long walks and easy runs" : cushion >= 6 ? "everyday wear" : "quick, short sessions and style"}.
+              </span>
+            </div>
+            <Meter label="Cushioning" hint="How soft each step feels" value={cushion / 10} />
+            <Meter label="Responsiveness" hint="How much bounce you get back" value={Math.min(1, (cushion + 1) / 11)} />
+            <Meter label="Lightness" hint="Higher = less weight on your feet" value={Math.max(0, Math.min(1, (340 - weight) / 120))} />
             <dl className="divide-y divide-border rounded-2xl border border-border text-xs">
               {specs.map((s) => (
                 <div key={s.label} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2 px-3 py-2">
                   <dt className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">{s.label}</dt>
-                  <dd className="text-foreground">{s.value}</dd>
+                  <dd className="text-foreground">
+                    {s.value}
+                    <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{s.plain}</p>
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -392,7 +420,7 @@ export function Configurator() {
                   </button>
                 ))}
               </div>
-              {activeHotspot && <p className="mt-2 text-xs leading-relaxed text-muted-foreground lg:hidden">{activeHotspot.detail}</p>}
+              {activeHotspot && <p className="mt-2 text-xs leading-relaxed text-muted-foreground lg:hidden">{activeHotspot.plain}</p>}
             </div>
             <div className="flex items-center gap-2 rounded-xl bg-secondary/60 p-3 font-mono text-[10px] text-muted-foreground max-lg:hidden">
               <Keyboard className="size-3.5 shrink-0" /> 1–4 camera · E explode · T callouts · drag orbit · scroll zoom
@@ -422,6 +450,8 @@ export function Configurator() {
           </a>
         </div>
       </section>
+
+      {guideStep !== null && <Guide step={guideStep} onStep={setGuideStep} onClose={closeGuide} />}
 
       <Dialog open={locked} onOpenChange={setLocked}>
         <DialogContent className="border-border bg-card sm:max-w-md">
@@ -480,7 +510,7 @@ function Label({ left, right }: { left: string; right: string }) {
   );
 }
 
-function Meter({ label, value }: { label: string; value: number }) {
+function Meter({ label, hint, value }: { label: string; hint: string; value: number }) {
   return (
     <div>
       <div className="mb-1 flex justify-between font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
@@ -490,6 +520,7 @@ function Meter({ label, value }: { label: string; value: number }) {
       <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
         <div className="h-full rounded-full bg-gradient-volt transition-[width] duration-500" style={{ width: `${value * 100}%` }} />
       </div>
+      <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div>
     </div>
   );
 }

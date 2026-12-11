@@ -8,6 +8,7 @@ export interface Finish {
   id: FinishId;
   label: string;
   tech: string;
+  plain: string;
   roughness: number;
   metalness: number;
   clearcoat: number;
@@ -18,11 +19,11 @@ export interface Finish {
 }
 
 export const FINISHES: Record<FinishId, Finish> = {
-  knit: { id: "knit", label: "Knit Mesh", tech: "Engineered 3D knit, 42% recycled PET", roughness: 0.9, metalness: 0, clearcoat: 0, sheen: 1, surcharge: 0, gramsFactor: 0.85, cushion: 7 },
-  carbon: { id: "carbon", label: "Matte Carbon", tech: "Carbon-weave overlay, 0.4 mm laminate", roughness: 0.55, metalness: 0.3, clearcoat: 0.3, sheen: 0, surcharge: 45, gramsFactor: 0.7, cushion: 5 },
-  tpu: { id: "tpu", label: "Glossy TPU", tech: "Thermoplastic polyurethane skin, high rebound", roughness: 0.15, metalness: 0, clearcoat: 1, sheen: 0, surcharge: 20, gramsFactor: 1.05, cushion: 9 },
-  suede: { id: "suede", label: "Suede", tech: "Split-grain suede, water-repellent treated", roughness: 1, metalness: 0, clearcoat: 0, sheen: 0.6, surcharge: 30, gramsFactor: 1.2, cushion: 6 },
-  metallic: { id: "metallic", label: "Metallic", tech: "PVD-coated chrome film", roughness: 0.25, metalness: 0.9, clearcoat: 0.6, sheen: 0, surcharge: 60, gramsFactor: 1.15, cushion: 4 },
+  knit: { id: "knit", plain: "Soft, stretchy fabric like a sock — breathes well and feels light.", label: "Knit Mesh", tech: "Engineered 3D knit, 42% recycled PET", roughness: 0.9, metalness: 0, clearcoat: 0, sheen: 1, surcharge: 0, gramsFactor: 0.85, cushion: 7 },
+  carbon: { id: "carbon", plain: "Thin, stiff layer that holds your foot steady without adding weight.", label: "Matte Carbon", tech: "Carbon-weave overlay, 0.4 mm laminate", roughness: 0.55, metalness: 0.3, clearcoat: 0.3, sheen: 0, surcharge: 45, gramsFactor: 0.7, cushion: 5 },
+  tpu: { id: "tpu", plain: "Bouncy, glossy plastic — springs back each step so running feels easier.", label: "Glossy TPU", tech: "Thermoplastic polyurethane skin, high rebound", roughness: 0.15, metalness: 0, clearcoat: 1, sheen: 0, surcharge: 20, gramsFactor: 1.05, cushion: 9 },
+  suede: { id: "suede", plain: "Soft brushed leather — classic look, a bit heavier, treated against rain.", label: "Suede", tech: "Split-grain suede, water-repellent treated", roughness: 1, metalness: 0, clearcoat: 0, sheen: 0.6, surcharge: 30, gramsFactor: 1.2, cushion: 6 },
+  metallic: { id: "metallic", plain: "Shiny mirror coating — mainly for looks, adds a little weight.", label: "Metallic", tech: "PVD-coated chrome film", roughness: 0.25, metalness: 0.9, clearcoat: 0.6, sheen: 0, surcharge: 60, gramsFactor: 1.15, cushion: 4 },
 };
 
 /** Real photographed colorways baked into the sneaker model's textures. */
@@ -93,14 +94,14 @@ export function techSpecs(build: Build) {
   const upper = FINISHES[build.upper.finish];
   const stack = 30 + sole.cushion; // mm at heel
   return [
-    { label: "Heel stack", value: `${stack} mm` },
-    { label: "Forefoot stack", value: `${stack - 8} mm` },
-    { label: "Drop", value: "8 mm" },
-    { label: "Energy return", value: `${Math.round(58 + sole.cushion * 3.2)}%` },
-    { label: "Upper", value: upper.tech },
-    { label: "Midsole", value: sole.tech },
-    { label: "Outsole", value: "Carbon rubber, 3.5 mm multi-directional lugs" },
-    { label: "Fit", value: "True to size, medium volume" },
+    { label: "Heel stack", value: `${stack} mm`, plain: "How thick the shoe is under your heel. More = softer landings." },
+    { label: "Forefoot stack", value: `${stack - 8} mm`, plain: "How thick it is under the ball of your foot, where you push off." },
+    { label: "Drop", value: "8 mm", plain: "Heel is a bit higher than the toes. 8 mm is a comfy middle ground for most people." },
+    { label: "Energy return", value: `${Math.round(58 + sole.cushion * 3.2)}%`, plain: "How much of each step's push the foam gives back. Higher feels bouncier." },
+    { label: "Upper", value: upper.tech, plain: upper.plain },
+    { label: "Midsole", value: sole.tech, plain: sole.plain },
+    { label: "Outsole", value: "Carbon rubber, 3.5 mm multi-directional lugs", plain: "Tough rubber with small grips pointing every way, so you don't slip." },
+    { label: "Fit", value: "True to size, medium volume", plain: "Order your usual size — not narrow, not wide." },
   ];
 }
 
