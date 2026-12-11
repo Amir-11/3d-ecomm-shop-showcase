@@ -31,6 +31,6 @@ use the editor.
 
 ## AERO // 01 configurator
 - Configurator rules (prices, weights, cushion, presets, share codes) live in src/lib/sneaker-config.ts with no React/three imports; tested in src/test/sneaker-config.test.ts.
-- The 3D sneaker is a real GLB (CC BY 4.0 Shopify shoe, src/assets/models, credited in the UI and CREDITS.md); upper/sole are the same mesh split by clipping planes at SPLIT_Y so they can be tinted and exploded separately. Scene in src/components/aero/SneakerScene.tsx, lazy-loaded on an `ssr: false` route; lighting uses local Lightformers, never remote HDR presets.
+- The 3D sneaker is a real GLB (CC BY 4.0 Shopify shoe, src/assets/models, credited in the UI and CREDITS.md); split its original connected surfaces with src/lib/sneaker-geometry.ts, not a horizontal clipping plane, so tints and explode follow the curved upper/sole seam without color leaks. The measured bounds apply to this centered model at 1.5× scale. Scene in src/components/aero/SneakerScene.tsx, lazy-loaded on an `ssr: false` route; lighting uses local Lightformers, never remote HDR presets.
 - The build state is shared via the URL hash `#b=<code>`.
 - Light/dark theme: light is the default (`:root` tokens in src/styles.css); the `.dark` class on <html> switches to dark, and the choice is saved in localStorage "aero-theme" and re-applied before paint by an inline script in the root shell. The 3D canvas is transparent so the page background shows through.

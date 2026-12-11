@@ -13,6 +13,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import sneakerModel from "@/assets/models/aero-sneaker.glb.asset.json";
 import { BASES, FINISHES, type Build, type PartConfig } from "@/lib/sneaker-config";
+import { splitSneakerIndices } from "@/lib/sneaker-geometry";
 
 export type CameraView = "hero" | "side" | "sole" | "top";
 
@@ -51,7 +52,6 @@ export const HOTSPOTS = [
 ] as const;
 
 const SCALE = 1.5;
-const SPLIT_Y = -0.5; // where the sole unit meets the upper, in scaled model space
 
 function useSneakerParts(build: Build) {
   const gltf = useGLTF(sneakerModel.url);
@@ -63,7 +63,16 @@ function useSneakerParts(build: Build) {
     const g = (found as THREE.BufferGeometry | null)?.clone() ?? new THREE.BoxGeometry();
     g.center();
     g.scale(SCALE, SCALE, SCALE);
-    return g;
+    const positions = g.getAttribute("position");
+    const index = g.getIndex();
+    if (!positions || !index) throw new Error("Sneaker model must have indexed surfaces");
+    const parts = splitSneakerIndices(positions.array, index.array);
+    const upper = g.clone();
+    const sole = g.clone();
+    upper.setIndex(parts.upper);
+    sole.setIndex(parts.sole);
+    g.dispose();
+    return { upper, sole };
   }, [gltf]);
 
   const [variants, setVariants] = useState<THREE.MeshStandardMaterial[] | null>(null);
@@ -81,29 +90,20 @@ function useSneakerParts(build: Build) {
     };
   }, [gltf]);
 
-  const planes = useMemo(
-    () => ({
-      upper: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
-      sole: new THREE.Plane(new THREE.Vector3(0, -1, 0), 0),
-    }),
-    [],
-  );
-
   const materials = useMemo(() => {
     const src = variants?.[BASES[build.base].variant];
-    const make = (plane: THREE.Plane) =>
+    const make = () =>
       new THREE.MeshPhysicalMaterial({
         map: src?.map ?? null,
         normalMap: src?.normalMap ?? null,
         aoMap: src?.aoMap ?? null,
         roughnessMap: src?.roughnessMap ?? null,
         metalnessMap: src?.metalnessMap ?? null,
-        clippingPlanes: [plane],
         side: THREE.DoubleSide,
         envMapIntensity: 1.1,
       });
-    return { upper: make(planes.upper), sole: make(planes.sole) };
-  }, [variants, build.base, planes]);
+    return { upper: make(), sole: make() };
+  }, [variants, build.base]);
 
   useEffect(() => {
     const apply = (m: THREE.MeshPhysicalMaterial, cfg: PartConfig) => {
@@ -122,20 +122,15 @@ function useSneakerParts(build: Build) {
     apply(materials.sole, build.sole);
   }, [materials, build.upper, build.sole]);
 
-  return { geometry, materials, planes, ready: variants !== null };
+  return { geometry, materials, ready: variants !== null };
 }
 
 function Sneaker({ build, explode, callouts, onHotspot, activeHotspot }: SceneProps) {
-  const { geometry, materials, planes, ready } = useSneakerParts(build);
+  const { geometry, materials, ready } = useSneakerParts(build);
   const e = useRef(0);
   const root = useRef<THREE.Group>(null);
   const upper = useRef<THREE.Group>(null);
   const sole = useRef<THREE.Group>(null);
-  const { gl } = useThree();
-
-  useEffect(() => {
-    gl.localClippingEnabled = true;
-  }, [gl]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -146,19 +141,16 @@ function Sneaker({ build, explode, callouts, onHotspot, activeHotspot }: ScenePr
     if (root.current) root.current.position.y = float;
     if (upper.current) upper.current.position.y = up;
     if (sole.current) sole.current.position.y = down;
-    // keep each cut at the seam as the halves move apart
-    planes.upper.constant = -(SPLIT_Y + up + float);
-    planes.sole.constant = SPLIT_Y + down + float;
   });
 
   if (!ready) return null;
   return (
     <group ref={root}>
       <group ref={upper}>
-        <mesh geometry={geometry} material={materials.upper} castShadow />
+        <mesh geometry={geometry.upper} material={materials.upper} castShadow />
       </group>
       <group ref={sole}>
-        <mesh geometry={geometry} material={materials.sole} castShadow />
+        <mesh geometry={geometry.sole} material={materials.sole} castShadow />
       </group>
       {callouts &&
         HOTSPOTS.map((h) => {
