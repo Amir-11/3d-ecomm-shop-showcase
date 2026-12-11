@@ -63,18 +63,18 @@ export function Configurator() {
   const [hotspot, setHotspot] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
   const [guideStep, setGuideStep] = useState<number | null>(null);
-  const [light, setLight] = useState(false);
+  const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    setLight(window.localStorage.getItem("aero-theme") === "light");
+    setDark(window.localStorage.getItem("aero-theme") === "dark");
   }, []);
   useEffect(() => {
-    document.documentElement.classList.toggle("light", light);
-  }, [light]);
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
   const toggleTheme = () =>
-    setLight((l) => {
-      window.localStorage.setItem("aero-theme", l ? "dark" : "light");
-      return !l;
+    setDark((d) => {
+      window.localStorage.setItem("aero-theme", d ? "light" : "dark");
+      return !d;
     });
 
   useEffect(() => {
@@ -196,11 +196,11 @@ export function Configurator() {
         </nav>
         <button
           onClick={toggleTheme}
-          aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
-          title={light ? "Dark mode" : "Light mode"}
+          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+          title={dark ? "Light mode" : "Dark mode"}
           className="ml-auto inline-grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground md:ml-0"
         >
-          {light ? <Moon className="size-4" /> : <Sun className="size-4" />}
+          {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
         </button>
         <button
           onClick={() => setGuideStep(0)}
