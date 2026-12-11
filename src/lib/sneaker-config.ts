@@ -1,53 +1,65 @@
-// Pure configurator rules: parts, finishes, presets, pricing and specs. No React, no three.js.
+// Pure configurator rules: base colorways, parts, finishes, presets, pricing and specs. No React, no three.js.
 
-export type PartId = "upper" | "midsole" | "outsole" | "laces";
+export type PartId = "upper" | "sole";
 export type FinishId = "knit" | "carbon" | "tpu" | "suede" | "metallic";
+export type BaseId = "midnight" | "beach" | "street";
 
 export interface Finish {
   id: FinishId;
   label: string;
+  tech: string;
   roughness: number;
   metalness: number;
   clearcoat: number;
   sheen: number;
   surcharge: number; // USD
-  gramsFactor: number; // multiplies the part's base weight
-  cushion: number; // midsole cushion contribution, 0-10
+  gramsFactor: number;
+  cushion: number; // 0-10
 }
 
 export const FINISHES: Record<FinishId, Finish> = {
-  knit: { id: "knit", label: "Knit Mesh", roughness: 0.92, metalness: 0, clearcoat: 0, sheen: 1, surcharge: 0, gramsFactor: 0.85, cushion: 7 },
-  carbon: { id: "carbon", label: "Matte Carbon", roughness: 0.55, metalness: 0.35, clearcoat: 0.3, sheen: 0, surcharge: 45, gramsFactor: 0.7, cushion: 5 },
-  tpu: { id: "tpu", label: "Glossy TPU", roughness: 0.12, metalness: 0, clearcoat: 1, sheen: 0, surcharge: 20, gramsFactor: 1.05, cushion: 9 },
-  suede: { id: "suede", label: "Suede", roughness: 1, metalness: 0, clearcoat: 0, sheen: 0.6, surcharge: 30, gramsFactor: 1.2, cushion: 6 },
-  metallic: { id: "metallic", label: "Metallic", roughness: 0.22, metalness: 1, clearcoat: 0.6, sheen: 0, surcharge: 60, gramsFactor: 1.15, cushion: 4 },
+  knit: { id: "knit", label: "Knit Mesh", tech: "Engineered 3D knit, 42% recycled PET", roughness: 0.9, metalness: 0, clearcoat: 0, sheen: 1, surcharge: 0, gramsFactor: 0.85, cushion: 7 },
+  carbon: { id: "carbon", label: "Matte Carbon", tech: "Carbon-weave overlay, 0.4 mm laminate", roughness: 0.55, metalness: 0.3, clearcoat: 0.3, sheen: 0, surcharge: 45, gramsFactor: 0.7, cushion: 5 },
+  tpu: { id: "tpu", label: "Glossy TPU", tech: "Thermoplastic polyurethane skin, high rebound", roughness: 0.15, metalness: 0, clearcoat: 1, sheen: 0, surcharge: 20, gramsFactor: 1.05, cushion: 9 },
+  suede: { id: "suede", label: "Suede", tech: "Split-grain suede, water-repellent treated", roughness: 1, metalness: 0, clearcoat: 0, sheen: 0.6, surcharge: 30, gramsFactor: 1.2, cushion: 6 },
+  metallic: { id: "metallic", label: "Metallic", tech: "PVD-coated chrome film", roughness: 0.25, metalness: 0.9, clearcoat: 0.6, sheen: 0, surcharge: 60, gramsFactor: 1.15, cushion: 4 },
+};
+
+/** Real photographed colorways baked into the sneaker model's textures. */
+export const BASES: Record<BaseId, { id: BaseId; label: string; variant: number; surcharge: number }> = {
+  midnight: { id: "midnight", label: "Midnight", variant: 0, surcharge: 0 },
+  beach: { id: "beach", label: "Beach", variant: 1, surcharge: 10 },
+  street: { id: "street", label: "Street", variant: 2, surcharge: 15 },
 };
 
 export const PARTS: { id: PartId; label: string; baseGrams: number; finishes: FinishId[] }[] = [
-  { id: "upper", label: "Upper", baseGrams: 110, finishes: ["knit", "suede", "carbon", "metallic"] },
-  { id: "midsole", label: "Midsole", baseGrams: 95, finishes: ["tpu", "knit", "carbon", "metallic"] },
-  { id: "outsole", label: "Outsole", baseGrams: 70, finishes: ["tpu", "carbon", "suede"] },
-  { id: "laces", label: "Laces & Accents", baseGrams: 15, finishes: ["knit", "tpu", "metallic"] },
+  { id: "upper", label: "Upper", baseGrams: 140, finishes: ["knit", "suede", "carbon", "metallic"] },
+  { id: "sole", label: "Sole Unit", baseGrams: 150, finishes: ["tpu", "knit", "carbon", "metallic"] },
 ];
 
+/** "Original" keeps the photographed texture colours; others tint them. */
 export const SWATCHES = [
-  { name: "Obsidian", hex: "#141418" },
-  { name: "Bone", hex: "#F4F4F5" },
-  { name: "Violet", hex: "#7C3AED" },
-  { name: "Lavender", hex: "#A78BFA" },
-  { name: "Volt", hex: "#A3E635" },
-  { name: "Lime Mist", hex: "#D9F99D" },
-  { name: "Solar", hex: "#F59E0B" },
-  { name: "Infrared", hex: "#EF4444" },
-  { name: "Glacier", hex: "#38BDF8" },
-  { name: "Graphite", hex: "#52525B" },
+  { name: "Original", hex: "#FFFFFF" },
+  { name: "Violet", hex: "#8B5CF6" },
+  { name: "Lavender", hex: "#C4B5FD" },
+  { name: "Volt", hex: "#BEF264" },
+  { name: "Solar", hex: "#FBBF24" },
+  { name: "Infrared", hex: "#F87171" },
+  { name: "Glacier", hex: "#7DD3FC" },
+  { name: "Graphite", hex: "#71717A" },
+  { name: "Obsidian", hex: "#3F3F46" },
+  { name: "Mint", hex: "#6EE7B7" },
 ] as const;
 
 export interface PartConfig {
   color: string;
   finish: FinishId;
 }
-export type Build = Record<PartId, PartConfig>;
+export interface Build {
+  base: BaseId;
+  upper: PartConfig;
+  sole: PartConfig;
+}
 
 export interface Preset {
   id: string;
@@ -56,93 +68,83 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
-  {
-    id: "cyber-violet",
-    name: "Cyber Violet",
-    build: {
-      upper: { color: "#7C3AED", finish: "knit" },
-      midsole: { color: "#F4F4F5", finish: "tpu" },
-      outsole: { color: "#141418", finish: "carbon" },
-      laces: { color: "#A3E635", finish: "tpu" },
-    },
-  },
-  {
-    id: "volt-stealth",
-    name: "Volt Stealth",
-    build: {
-      upper: { color: "#141418", finish: "carbon" },
-      midsole: { color: "#A3E635", finish: "tpu" },
-      outsole: { color: "#141418", finish: "tpu" },
-      laces: { color: "#A3E635", finish: "metallic" },
-    },
-  },
-  {
-    id: "solaris-white",
-    name: "Solaris White",
-    build: {
-      upper: { color: "#F4F4F5", finish: "suede" },
-      midsole: { color: "#F4F4F5", finish: "knit" },
-      outsole: { color: "#F59E0B", finish: "tpu" },
-      laces: { color: "#F59E0B", finish: "metallic" },
-    },
-  },
+  { id: "cyber-violet", name: "Cyber Violet", build: { base: "midnight", upper: { color: "#8B5CF6", finish: "knit" }, sole: { color: "#FFFFFF", finish: "tpu" } } },
+  { id: "volt-stealth", name: "Volt Stealth", build: { base: "street", upper: { color: "#3F3F46", finish: "carbon" }, sole: { color: "#BEF264", finish: "tpu" } } },
+  { id: "solaris-white", name: "Solaris White", build: { base: "beach", upper: { color: "#FFFFFF", finish: "suede" }, sole: { color: "#FBBF24", finish: "metallic" } } },
 ];
 
 export const BASE_PRICE = 189;
 
 export function priceOf(build: Build): number {
-  return PARTS.reduce((sum, p) => sum + FINISHES[build[p.id].finish].surcharge, BASE_PRICE);
+  return PARTS.reduce((sum, p) => sum + FINISHES[build[p.id].finish].surcharge, BASE_PRICE + BASES[build.base].surcharge);
 }
 
 export function weightOf(build: Build): number {
   return Math.round(PARTS.reduce((sum, p) => sum + p.baseGrams * FINISHES[build[p.id].finish].gramsFactor, 0));
 }
 
-/** Cushion rating out of 10, driven by the midsole finish and lightened by the outsole. */
 export function cushionOf(build: Build): number {
-  const mid = FINISHES[build.midsole.finish].cushion;
-  const out = FINISHES[build.outsole.finish].cushion;
-  return Math.round((mid * 0.8 + out * 0.2) * 10) / 10;
+  return FINISHES[build.sole.finish].cushion;
+}
+
+/** Technical spec sheet derived from the build. */
+export function techSpecs(build: Build) {
+  const sole = FINISHES[build.sole.finish];
+  const upper = FINISHES[build.upper.finish];
+  const stack = 30 + sole.cushion; // mm at heel
+  return [
+    { label: "Heel stack", value: `${stack} mm` },
+    { label: "Forefoot stack", value: `${stack - 8} mm` },
+    { label: "Drop", value: "8 mm" },
+    { label: "Energy return", value: `${Math.round(58 + sole.cushion * 3.2)}%` },
+    { label: "Upper", value: upper.tech },
+    { label: "Midsole", value: sole.tech },
+    { label: "Outsole", value: "Carbon rubber, 3.5 mm multi-directional lugs" },
+    { label: "Fit", value: "True to size, medium volume" },
+  ];
 }
 
 export function colorName(hex: string): string {
   return SWATCHES.find((s) => s.hex.toLowerCase() === hex.toLowerCase())?.name ?? hex;
 }
 
+export function sameBuild(a: Build, b: Build): boolean {
+  return a.base === b.base && PARTS.every((p) => a[p.id].color.toLowerCase() === b[p.id].color.toLowerCase() && a[p.id].finish === b[p.id].finish);
+}
+
 export function colorwayName(build: Build): string {
   const preset = PRESETS.find((p) => sameBuild(p.build, build));
   if (preset) return preset.name;
-  return `${colorName(build.upper.color)} / ${colorName(build.midsole.color)} / ${colorName(build.laces.color)}`;
-}
-
-export function sameBuild(a: Build, b: Build): boolean {
-  return PARTS.every((p) => a[p.id].color.toLowerCase() === b[p.id].color.toLowerCase() && a[p.id].finish === b[p.id].finish);
+  return `${BASES[build.base].label} · ${colorName(build.upper.color)} / ${colorName(build.sole.color)}`;
 }
 
 export function encodeBuild(build: Build): string {
-  return PARTS.map((p) => `${build[p.id].color.replace("#", "")}.${build[p.id].finish}`).join("-");
+  return [build.base, ...PARTS.map((p) => `${build[p.id].color.replace("#", "")}.${build[p.id].finish}`)].join("-");
 }
 
 export function decodeBuild(code: string): Build | null {
-  const chunks = code.split("-");
-  if (chunks.length !== PARTS.length) return null;
-  const out: Partial<Build> = {};
+  const [base, ...chunks] = code.split("-");
+  if (!base || !(base in BASES) || chunks.length !== PARTS.length) return null;
+  const parts: Partial<Record<PartId, PartConfig>> = {};
   for (let i = 0; i < PARTS.length; i++) {
     const part = PARTS[i];
     const chunk = chunks[i];
     if (!part || !chunk) return null;
     const [hex, finish] = chunk.split(".");
     if (!hex || !/^[0-9a-fA-F]{6}$/.test(hex) || !finish || !(finish in FINISHES)) return null;
-    out[part.id] = { color: `#${hex.toUpperCase()}`, finish: finish as FinishId };
+    parts[part.id] = { color: `#${hex.toUpperCase()}`, finish: finish as FinishId };
   }
-  return out as Build;
+  if (!parts.upper || !parts.sole) return null;
+  return { base: base as BaseId, upper: parts.upper, sole: parts.sole };
 }
 
 export function buildSummary(build: Build): string {
   const lines = PARTS.map((p) => `  ${p.label}: ${colorName(build[p.id].color)} · ${FINISHES[build[p.id].finish].label}`);
   return [
     `AERO // 01 — ${colorwayName(build)}`,
+    `  Base colorway: ${BASES[build.base].label}`,
     ...lines,
+    ...techSpecs(build).map((s) => `  ${s.label}: ${s.value}`),
     `  Weight: ${weightOf(build)} g · Cushion: ${cushionOf(build)}/10`,
     `  Price: $${priceOf(build)}`,
     `Built by UPGRADRRR`,
