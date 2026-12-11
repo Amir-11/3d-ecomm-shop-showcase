@@ -301,8 +301,6 @@ export default function SneakerScene(props: SceneProps & { view: CameraView; vie
           scene.background = null;
         }}
       >
-        <color attach="background" args={["#0a0a0d"]} />
-        <fog attach="fog" args={["#0a0a0d", 9, 18]} />
         <ambientLight intensity={0.35} />
         <directionalLight
           position={[4, 6, 3]}
