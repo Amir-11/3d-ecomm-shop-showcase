@@ -1,26 +1,6 @@
-# Idea To Finished Thing
+# Idea to Finished Thing
 
-100x better this prompt and build me final product
+Rapid product prototyping and structured execution tracker for shipping MVPs fast.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://idea-to-finished-thing.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/cc26c3e8-e35d-4345-8d6e-3f2d2a8485de).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+### Stack
+- **Core:** TypeScript, React, Vite, Tailwind CSS
