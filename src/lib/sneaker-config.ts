@@ -13,7 +13,7 @@ export interface Finish {
   metalness: number;
   clearcoat: number;
   sheen: number;
-  surcharge: number; // USD
+  surcharge: number; // TND; existing amounts are retained, not exchange-rate converted.
   gramsFactor: number;
   cushion: number; // 0-10
 }
@@ -139,15 +139,15 @@ export function decodeBuild(code: string): Build | null {
   return { base: base as BaseId, upper: parts.upper, sole: parts.sole };
 }
 
-export function buildSummary(build: Build): string {
-  const lines = PARTS.map((p) => `  ${p.label}: ${colorName(build[p.id].color)} · ${FINISHES[build[p.id].finish].label}`);
+export function buildSummary(build: Build, t: (text: string) => string = (text) => text): string {
+  const lines = PARTS.map((p) => `  ${t(p.label)}: ${t(colorName(build[p.id].color))} · ${t(FINISHES[build[p.id].finish].label)}`);
   return [
     `AERO // 01 — ${colorwayName(build)}`,
-    `  Base colorway: ${BASES[build.base].label}`,
+    `  ${t("Base colorway")}: ${t(BASES[build.base].label)}`,
     ...lines,
-    ...techSpecs(build).map((s) => `  ${s.label}: ${s.value}`),
-    `  Weight: ${weightOf(build)} g · Cushion: ${cushionOf(build)}/10`,
-    `  Price: $${priceOf(build)}`,
-    `Built by UPGRADRRR`,
+    ...techSpecs(build).map((s) => `  ${t(s.label)}: ${t(s.value)}`),
+    `  ${t("Weight")}: ${weightOf(build)} g · ${t("Cushion")}: ${cushionOf(build)}/10`,
+    `  ${t("Price")}: ${priceOf(build)} TND`,
+    t("Built by UPGRADRRR"),
   ].join("\n");
 }

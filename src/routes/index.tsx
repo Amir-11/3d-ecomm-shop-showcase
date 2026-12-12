@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Configurator } from "@/components/aero/Configurator";
 import { Sections } from "@/components/aero/Sections";
+import { LanguageProvider } from "@/components/aero/LanguageProvider";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -19,9 +20,9 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <main>
+    <LanguageProvider><main>
       <Configurator />
       <Sections />
-    </main>
+    </main></LanguageProvider>
   );
 }
