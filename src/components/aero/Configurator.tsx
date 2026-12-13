@@ -156,7 +156,7 @@ export function Configurator() {
     return (<section id="configure" className="relative h-dvh min-h-[640px] w-full overflow-hidden bg-background text-foreground">
       <div key={product} className="absolute inset-x-0 top-0 bottom-[44dvh] lg:right-[25rem] lg:bottom-0" data-testid="viewport">
         <Suspense fallback={<div className="grid h-full place-items-center font-mono text-xs text-muted-foreground">{t("BOOTING SYS.3D\u2026")}</div>}>
-          {product === "sneaker" ? <SneakerScene build={build} explode={explode} view={view} viewNonce={viewNonce} callouts={callouts} activeHotspot={hotspot} onHotspot={(id) => setHotspot((h) => (h === id ? null : id)))}/> : <TShirtScene build={tshirt} view={tshirtView} />}
+          {product === "sneaker" ? <SneakerScene build={build} explode={explode} view={view} viewNonce={viewNonce} callouts={callouts} activeHotspot={hotspot} onHotspot={(id) => setHotspot((h) => (h === id ? null : id))}/> : <TShirtScene build={tshirt} view={tshirtView} />}
         </Suspense>
       </div>
 
@@ -373,7 +373,7 @@ export function Configurator() {
         </div>
       </section> : <TShirtControls build={tshirt} onChange={setTShirt} />}
 
-      {guideStep !== null && <Guide step={guideStep} onStep={setGuideStep} onClose={closeGuide} product={product}/>}
+      {guideStep !== null && <Guide step={guideStep} onStep={setGuideStep} onClose={closeGuide}/>}
 
       <Dialog open={locked} onOpenChange={setLocked}>
         <DialogContent className="border-border bg-card sm:max-w-md">
