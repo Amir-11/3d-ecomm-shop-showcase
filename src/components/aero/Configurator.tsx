@@ -3,14 +3,18 @@ import { formatPrice } from "@/lib/aero-language";
 import { useLanguage } from "./LanguageProvider";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Boxes, Check, Copy, Cpu, Crosshair, HelpCircle, Moon, Sun, Info, Keyboard, Lock, Palette, Share2, Sparkles, X } from "lucide-react";
+import { Boxes, Check, Copy, Cpu, Crosshair, Footprints, HelpCircle, Moon, Sun, Info, Keyboard, Lock, Palette, Share2, Shirt, Sparkles, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { BASES, BASE_PRICE, FINISHES, PARTS, PRESETS, SWATCHES, buildSummary, colorName, cushionOf, decodeBuild, encodeBuild, priceOf, sameBuild, techSpecs, weightOf, type BaseId, type Build, type PartId, } from "@/lib/sneaker-config";
 import { HOTSPOTS, type CameraView } from "./SneakerScene";
 import { Guide } from "./Guide";
+import { TShirtControls } from "./TShirtControls";
+import { DEFAULT_TSHIRT, decodeTShirt, encodeTShirt, type TShirtBuild } from "@/lib/tshirt-config";
+import type { TShirtView } from "./TShirtScene";
 const SneakerScene = lazy(() => import("./SneakerScene"));
+const TShirtScene = lazy(() => import("./TShirtScene"));
 const VIEW_LABELS: {
     id: CameraView;
     label: string;
@@ -25,7 +29,7 @@ const BASE_SWATCH: Record<BaseId, string> = { midnight: "#1E293B", beach: "#E7D8
 function initialBuild(): Build {
     const preset = PRESETS[0];
     if (!preset) throw new Error("Missing initial sneaker preset");
-    return decodeBuild(window.location.hash.replace(/^#b=/, "")) ?? structuredClone(preset.build);
+    return decodeBuild(new URLSearchParams(window.location.hash.slice(1)).get("b") ?? "") ?? structuredClone(preset.build);
 }
 async function copyText(text: string) {
     try {
@@ -39,6 +43,9 @@ async function copyText(text: string) {
 export function Configurator() {
     const { language, toggleLanguage, t } = useLanguage();
     const [build, setBuild] = useState<Build>(initialBuild);
+    const [product, setProduct] = useState<"sneaker" | "tshirt">(() => new URLSearchParams(window.location.hash.slice(1)).has("t") ? "tshirt" : "sneaker");
+    const [tshirt, setTShirt] = useState<TShirtBuild>(() => decodeTShirt(new URLSearchParams(window.location.hash.slice(1)).get("t") ?? "") ?? { ...DEFAULT_TSHIRT });
+    const [tshirtView, setTShirtView] = useState<TShirtView>("front");
     const [tab, setTab] = useState<"design" | "tech">("design");
     const [part, setPart] = useState<PartId>("upper");
     const [explode, setExplode] = useState(0);
@@ -68,13 +75,22 @@ export function Configurator() {
         window.localStorage.setItem("aero-guide-seen", "1");
     };
     useEffect(() => {
-        window.history.replaceState(null, "", `#b=${encodeBuild(build)}`);
-    }, [build]);
+        const shirtCode = product === "tshirt" ? `&t=${encodeTShirt(tshirt)}` : "";
+        window.history.replaceState(null, "", `#b=${encodeBuild(build)}${shirtCode}`);
+    }, [build, product, tshirt]);
     useEffect(() => {
         const onHash = () => {
-            const b = decodeBuild(window.location.hash.replace(/^#b=/, ""));
-            if (b)
+            const params = new URLSearchParams(window.location.hash.slice(1));
+            const b = decodeBuild(params.get("b") ?? "");
+            const shirt = decodeTShirt(params.get("t") ?? "");
+            if (b) {
                 setBuild(b);
+                setProduct(shirt ? "tshirt" : "sneaker");
+            }
+            if (shirt) {
+                setTShirt(shirt);
+                setProduct("tshirt");
+            }
         };
         window.addEventListener("hashchange", onHash);
         return () => window.removeEventListener("hashchange", onHash);
@@ -87,6 +103,12 @@ export function Configurator() {
         const onKey = (ev: KeyboardEvent) => {
             if (ev.target instanceof HTMLElement && ["INPUT", "TEXTAREA"].includes(ev.target.tagName))
                 return;
+            if (product === "tshirt") {
+                if (ev.key === "1") setTShirtView("front");
+                if (ev.key === "2") setTShirtView("back");
+                if (ev.key === "3") setTShirtView("side");
+                return;
+            }
             const v = VIEW_LABELS.find((x) => x.key === ev.key);
             if (v)
                 setCam(v.id);
@@ -97,7 +119,7 @@ export function Configurator() {
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, []);
+    }, [product]);
     const price = priceOf(build);
     const weight = weightOf(build);
     const cushion = cushionOf(build);
@@ -116,7 +138,8 @@ export function Configurator() {
         toast.success(`${language === "fr" ? "Modèle chargé" : "Preset loaded"} — ${p.name}`);
     };
     const share = async () => {
-        const link = `${window.location.origin}${window.location.pathname}#b=${encodeBuild(build)}`;
+        const shirtCode = product === "tshirt" ? `&t=${encodeTShirt(tshirt)}` : "";
+        const link = `${window.location.origin}${window.location.pathname}#b=${encodeBuild(build)}${shirtCode}`;
         const ok = await copyText(link);
         if (ok)
             toast.success(t("Build link copied"), { description: t("Anyone with the link sees this exact colorway.") });
@@ -131,9 +154,9 @@ export function Configurator() {
             toast.error(t("Couldn't access the clipboard"));
     };
     return (<section id="configure" className="relative h-dvh min-h-[640px] w-full overflow-hidden bg-background text-foreground">
-      <div className="absolute inset-x-0 top-0 bottom-[44dvh] lg:right-[25rem] lg:bottom-0" data-testid="viewport">
+      <div key={product} className="absolute inset-x-0 top-0 bottom-[44dvh] lg:right-[25rem] lg:bottom-0" data-testid="viewport">
         <Suspense fallback={<div className="grid h-full place-items-center font-mono text-xs text-muted-foreground">{t("BOOTING SYS.3D\u2026")}</div>}>
-          <SneakerScene build={build} explode={explode} view={view} viewNonce={viewNonce} callouts={callouts} activeHotspot={hotspot} onHotspot={(id) => setHotspot((h) => (h === id ? null : id))}/>
+          {product === "sneaker" ? <SneakerScene build={build} explode={explode} view={view} viewNonce={viewNonce} callouts={callouts} activeHotspot={hotspot} onHotspot={(id) => setHotspot((h) => (h === id ? null : id)))}/> : <TShirtScene build={tshirt} view={tshirtView} />}
         </Suspense>
       </div>
 
@@ -169,8 +192,13 @@ export function Configurator() {
         </button>
       </header>
 
+      <div role="tablist" aria-label={t("Product")} className="absolute top-16 left-4 z-20 flex gap-1 rounded-full hud-panel p-1 lg:top-20 lg:left-6">
+        <Button role="tab" aria-selected={product === "sneaker"} variant={product === "sneaker" ? "secondary" : "ghost"} size="sm" onClick={() => setProduct("sneaker")} className="rounded-full"><Footprints className="size-4" />{t("Sneakers")}</Button>
+        <Button role="tab" aria-selected={product === "tshirt"} variant={product === "tshirt" ? "secondary" : "ghost"} size="sm" onClick={() => setProduct("tshirt")} className="rounded-full"><Shirt className="size-4" />T-shirt</Button>
+      </div>
+
       {/* left HUD */}
-      <aside className="pointer-events-none absolute top-20 left-4 z-10 hidden font-mono text-[10px] leading-5 tracking-widest text-muted-foreground lg:left-6 lg:block">
+      {product === "sneaker" && <aside className="pointer-events-none absolute top-36 left-4 z-10 hidden font-mono text-[10px] leading-5 tracking-widest text-muted-foreground lg:left-6 lg:block">
         <div className="text-volt">{t("\u25CF SYS.3D // AERO-01")}</div>
         <div>{t("LVL 02 // WEBSITES")}</div>
         <div>{t("FPS")}<span id="aero-fps" className="text-foreground">--</span>{t("\u00B7 PBR \u00B7 GLTF 2.0")}</div>
@@ -187,12 +215,12 @@ export function Configurator() {
           <span>{t("WEIGHT")}</span>
           <span className="text-foreground">{weight}{t("g")}</span>
         </div>
-      </aside>
+      </aside>}
 
       <a href="#technology" className="absolute bottom-24 left-1/2 z-10 hidden -translate-x-1/2 animate-bounce font-mono text-[10px] tracking-widest text-muted-foreground hover:text-foreground lg:left-[calc((100%-25rem)/2)] lg:bottom-20">{t("SCROLL \u2193")}</a>
 
       {/* hotspot detail */}
-      {activeHotspot && (<div className="absolute bottom-24 left-4 z-20 w-72 rounded-2xl hud-panel p-4 lg:left-6 max-lg:hidden">
+      {product === "sneaker" && activeHotspot && (<div className="absolute bottom-24 left-4 z-20 w-72 rounded-2xl hud-panel p-4 lg:left-6 max-lg:hidden">
           <div className="flex items-start justify-between gap-2">
             <div className="font-mono text-[10px] tracking-widest text-volt">{t("TECH //")}{activeHotspot.id.toUpperCase()}</div>
             <button aria-label={t("Close detail")} onClick={() => setHotspot(null)} className="text-muted-foreground hover:text-foreground">
@@ -205,7 +233,7 @@ export function Configurator() {
         </div>)}
 
       {/* camera + explode controls */}
-      <div className="absolute inset-x-0 top-16 z-10 flex justify-center px-4 lg:top-auto lg:right-[25rem] lg:bottom-6 lg:left-6 lg:justify-start">
+      {product === "sneaker" ? <div className="absolute inset-x-0 top-28 z-10 flex justify-center px-4 lg:top-auto lg:right-[25rem] lg:bottom-6 lg:left-6 lg:justify-start">
         <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl hud-panel p-1.5">
           {VIEW_LABELS.map((v) => (<button key={v.id} onClick={() => setCam(v.id)} title={`${language === "fr" ? "Raccourci" : "Shortcut"}: ${v.key}`} className={cn("rounded-xl px-3 py-1.5 font-mono text-[10px] tracking-wider uppercase transition-colors", view === v.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
               {t(v.label)}
@@ -218,10 +246,10 @@ export function Configurator() {
           <button onClick={() => setCallouts((c) => !c)} title={language === "fr" ? "Raccourci : T" : "Shortcut: T"} className={cn("inline-flex items-center gap-1.5 border-l border-border pr-2 pl-3 font-mono text-[10px] tracking-wider uppercase", callouts ? "text-volt" : "text-muted-foreground hover:text-foreground")}>
             <Crosshair className="size-3.5"/>{t("Tech callouts")}</button>
         </div>
-      </div>
+      </div> : <div className="absolute inset-x-0 top-28 z-10 flex justify-center px-4 lg:top-auto lg:right-[25rem] lg:bottom-6 lg:left-6 lg:justify-center"><div className="flex gap-1 rounded-2xl hud-panel p-1.5">{(["front", "back", "side"] as const).map((cameraView) => <Button key={cameraView} variant={tshirtView === cameraView ? "secondary" : "ghost"} size="sm" onClick={() => setTShirtView(cameraView)}>{t(cameraView === "front" ? "Front" : cameraView === "back" ? "Back view" : "Side")}</Button>)}</div></div>}
 
       {/* configurator dock */}
-      <section aria-label={t("Configurator")} className="absolute inset-x-2 bottom-2 z-20 flex max-h-[44dvh] flex-col overflow-hidden rounded-3xl hud-panel lg:inset-x-auto lg:top-20 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[23.5rem]">
+      {product === "sneaker" ? <section aria-label={t("Configurator")} className="absolute inset-x-2 bottom-2 z-20 flex max-h-[44dvh] flex-col overflow-hidden rounded-3xl hud-panel lg:inset-x-auto lg:top-20 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[23.5rem]">
         <div className="grid grid-cols-2 gap-1 border-b border-border p-2">
           {([
             { id: "design", label: "Design", icon: Palette },
@@ -343,9 +371,9 @@ export function Configurator() {
         <div className="border-t border-border px-3 py-1.5 text-center font-mono text-[9px] text-muted-foreground">{t("3D model \u201CMaterials Variants Shoe\u201D \u00A9 Shopify \u00B7")}{" "}
           <a className="underline hover:text-foreground" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{t("CC BY 4.0")}</a>
         </div>
-      </section>
+      </section> : <TShirtControls build={tshirt} onChange={setTShirt} />}
 
-      {guideStep !== null && <Guide step={guideStep} onStep={setGuideStep} onClose={closeGuide}/>}
+      {guideStep !== null && <Guide step={guideStep} onStep={setGuideStep} onClose={closeGuide} product={product}/>}
 
       <Dialog open={locked} onOpenChange={setLocked}>
         <DialogContent className="border-border bg-card sm:max-w-md">
