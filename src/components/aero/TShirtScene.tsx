@@ -4,7 +4,7 @@ import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import tshirtModel from "@/assets/models/aero-tshirt.glb.asset.json";
-import type { TShirtBuild } from "@/lib/tshirt-config";
+import { FABRICS, type TShirtBuild } from "@/lib/tshirt-config";
 
 export type TShirtView = "front" | "back" | "side";
 const VIEWS: Record<TShirtView, [number, number, number]> = {
@@ -38,12 +38,12 @@ function Shirt({ build }: { build: TShirtBuild }) {
         if (material instanceof THREE.MeshStandardMaterial) {
           material.color.set(build.color);
           material.metalness = 0;
-          material.roughness = 0.92;
+          material.roughness = FABRICS[build.fabric].roughness;
           material.envMapIntensity = 0.8;
         }
       }
     });
-  }, [object, build.color]);
+  }, [object, build.color, build.fabric]);
   useEffect(() => () => {
     object.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;

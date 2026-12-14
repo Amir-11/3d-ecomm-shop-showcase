@@ -6,4 +6,5 @@
 - [x] Fix the visible color leak at the upper/sole seam without changing textures (desktop/mobile screenshots and geometry tests verified).
 - [ ] Add an English/French flag switch across the website and remember the selection.
 - [ ] Display all prices in TND, keeping the existing amounts (confirmed by user).
-- [ ] Add a configurable 3D T-shirt and a sneaker/T-shirt switch that preserves both designs.
+- [x] Add a configurable 3D T-shirt and a sneaker/T-shirt switch that preserves both designs.
+- [x] T-shirt tech: fabrics (with surcharges), plain-words specs, gauges.
