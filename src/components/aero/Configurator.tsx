@@ -10,11 +10,33 @@ import { cn } from "@/lib/utils";
 import { BASES, BASE_PRICE, FINISHES, PARTS, PRESETS, SWATCHES, buildSummary, colorName, cushionOf, decodeBuild, encodeBuild, priceOf, sameBuild, techSpecs, weightOf, type BaseId, type Build, type PartId, } from "@/lib/sneaker-config";
 import { HOTSPOTS, type CameraView } from "./SneakerScene";
 import { Guide } from "./Guide";
-import { TShirtControls } from "./TShirtControls";
-import { DEFAULT_TSHIRT, decodeTShirt, encodeTShirt, type TShirtBuild } from "@/lib/tshirt-config";
+import { TShirtControls, type GarmentDef } from "./TShirtControls";
+import { HoodieIcon } from "./HoodieIcon";
+import tshirtModel from "@/assets/models/aero-tshirt.glb.asset.json";
+import hoodieModel from "@/assets/models/aero-hoodie.glb.asset.json";
+import { DEFAULT_HOODIE, HOODIE_FABRICS, decodeHoodie, encodeHoodie, hoodiePrice, hoodieSpecs, hoodieWeight, type HoodieBuild, type HoodieFabricId } from "@/lib/hoodie-config";
+import { DEFAULT_TSHIRT, FABRICS, decodeTShirt, encodeTShirt, tshirtPrice, tshirtSpecs, tshirtWeight, type FabricId, type TShirtBuild } from "@/lib/tshirt-config";
 import type { TShirtView } from "./TShirtScene";
 const SneakerScene = lazy(() => import("./SneakerScene"));
 const TShirtScene = lazy(() => import("./TShirtScene"));
+type Product = "sneaker" | "tshirt" | "hoodie";
+const hashParams = () => new URLSearchParams(window.location.hash.slice(1));
+const TSHIRT_GARMENT: GarmentDef<FabricId> = {
+    name: "AERO T-shirt", title: "Your T-shirt", ariaLabel: "T-shirt configurator", fabrics: FABRICS,
+    price: tshirtPrice, weight: tshirtWeight, specs: tshirtSpecs,
+    gauges: (b) => [
+        { label: "Breathability", value: FABRICS[b.fabric].breathability, help: "How easily air passes through to keep you cool." },
+        { label: "Stretch", value: FABRICS[b.fabric].stretch, help: "How much it gives when you move." },
+    ],
+};
+const HOODIE_GARMENT: GarmentDef<HoodieFabricId> = {
+    name: "AERO Hoodie", title: "Your hoodie", ariaLabel: "Hoodie configurator", fabrics: HOODIE_FABRICS,
+    price: hoodiePrice, weight: hoodieWeight, specs: hoodieSpecs,
+    gauges: (b) => [
+        { label: "Warmth", value: HOODIE_FABRICS[b.fabric].warmth, help: "How well it keeps the cold out." },
+        { label: "Breathability", value: HOODIE_FABRICS[b.fabric].breathability, help: "How easily air passes through to keep you cool." },
+    ],
+};
 const VIEW_LABELS: {
     id: CameraView;
     label: string;
@@ -43,7 +65,8 @@ async function copyText(text: string) {
 export function Configurator() {
     const { language, toggleLanguage, t } = useLanguage();
     const [build, setBuild] = useState<Build>(initialBuild);
-    const [product, setProduct] = useState<"sneaker" | "tshirt">(() => new URLSearchParams(window.location.hash.slice(1)).has("t") ? "tshirt" : "sneaker");
+    const [product, setProduct] = useState<Product>(() => hashParams().has("h") ? "hoodie" : hashParams().has("t") ? "tshirt" : "sneaker");
+    const [hoodie, setHoodie] = useState<HoodieBuild>(() => decodeHoodie(hashParams().get("h") ?? "") ?? { ...DEFAULT_HOODIE });
     const [tshirt, setTShirt] = useState<TShirtBuild>(() => decodeTShirt(new URLSearchParams(window.location.hash.slice(1)).get("t") ?? "") ?? { ...DEFAULT_TSHIRT });
     const [tshirtView, setTShirtView] = useState<TShirtView>("front");
     const [tab, setTab] = useState<"design" | "tech">("design");
@@ -75,21 +98,26 @@ export function Configurator() {
         window.localStorage.setItem("aero-guide-seen", "1");
     };
     useEffect(() => {
-        const shirtCode = product === "tshirt" ? `&t=${encodeTShirt(tshirt)}` : "";
+        const shirtCode = product === "tshirt" ? `&t=${encodeTShirt(tshirt)}` : product === "hoodie" ? `&h=${encodeHoodie(hoodie)}` : "";
         window.history.replaceState(null, "", `#b=${encodeBuild(build)}${shirtCode}`);
-    }, [build, product, tshirt]);
+    }, [build, product, tshirt, hoodie]);
     useEffect(() => {
         const onHash = () => {
             const params = new URLSearchParams(window.location.hash.slice(1));
             const b = decodeBuild(params.get("b") ?? "");
             const shirt = decodeTShirt(params.get("t") ?? "");
+            const hood = decodeHoodie(params.get("h") ?? "");
             if (b) {
                 setBuild(b);
-                setProduct(shirt ? "tshirt" : "sneaker");
+                setProduct(hood ? "hoodie" : shirt ? "tshirt" : "sneaker");
+            }
+            if (hood) {
+                setHoodie(hood);
+                setProduct("hoodie");
             }
             if (shirt) {
                 setTShirt(shirt);
-                setProduct("tshirt");
+                if (!hood) setProduct("tshirt");
             }
         };
         window.addEventListener("hashchange", onHash);
@@ -103,7 +131,7 @@ export function Configurator() {
         const onKey = (ev: KeyboardEvent) => {
             if (ev.target instanceof HTMLElement && ["INPUT", "TEXTAREA"].includes(ev.target.tagName))
                 return;
-            if (product === "tshirt") {
+            if (product !== "sneaker") {
                 if (ev.key === "1") setTShirtView("front");
                 if (ev.key === "2") setTShirtView("back");
                 if (ev.key === "3") setTShirtView("side");
@@ -138,7 +166,7 @@ export function Configurator() {
         toast.success(`${language === "fr" ? "Modèle chargé" : "Preset loaded"} — ${p.name}`);
     };
     const share = async () => {
-        const shirtCode = product === "tshirt" ? `&t=${encodeTShirt(tshirt)}` : "";
+        const shirtCode = product === "tshirt" ? `&t=${encodeTShirt(tshirt)}` : product === "hoodie" ? `&h=${encodeHoodie(hoodie)}` : "";
         const link = `${window.location.origin}${window.location.pathname}#b=${encodeBuild(build)}${shirtCode}`;
         const ok = await copyText(link);
         if (ok)
@@ -156,7 +184,7 @@ export function Configurator() {
     return (<section id="configure" className="relative h-dvh min-h-[640px] w-full overflow-hidden bg-background text-foreground">
       <div key={product} className="absolute inset-x-0 top-0 bottom-[44dvh] lg:right-[25rem] lg:bottom-0" data-testid="viewport">
         <Suspense fallback={<div className="grid h-full place-items-center font-mono text-xs text-muted-foreground">{t("BOOTING SYS.3D\u2026")}</div>}>
-          {product === "sneaker" ? <SneakerScene build={build} explode={explode} view={view} viewNonce={viewNonce} callouts={callouts} activeHotspot={hotspot} onHotspot={(id) => setHotspot((h) => (h === id ? null : id))}/> : <TShirtScene build={tshirt} view={tshirtView} />}
+          {product === "sneaker" ? <SneakerScene build={build} explode={explode} view={view} viewNonce={viewNonce} callouts={callouts} activeHotspot={hotspot} onHotspot={(id) => setHotspot((h) => (h === id ? null : id))}/> : product === "tshirt" ? <TShirtScene modelUrl={tshirtModel.url} color={tshirt.color} roughness={FABRICS[tshirt.fabric].roughness} view={tshirtView} /> : <TShirtScene modelUrl={hoodieModel.url} color={hoodie.color} roughness={HOODIE_FABRICS[hoodie.fabric].roughness} view={tshirtView} />}
         </Suspense>
       </div>
 
@@ -195,6 +223,7 @@ export function Configurator() {
       <div role="tablist" aria-label={t("Product")} className="absolute top-16 left-4 z-20 flex gap-1 rounded-full hud-panel p-1 lg:top-20 lg:left-6">
         <Button role="tab" aria-selected={product === "sneaker"} variant={product === "sneaker" ? "secondary" : "ghost"} size="sm" onClick={() => setProduct("sneaker")} className="rounded-full"><Footprints className="size-4" />{t("Sneakers")}</Button>
         <Button role="tab" aria-selected={product === "tshirt"} variant={product === "tshirt" ? "secondary" : "ghost"} size="sm" onClick={() => setProduct("tshirt")} className="rounded-full"><Shirt className="size-4" />T-shirt</Button>
+        <Button role="tab" aria-selected={product === "hoodie"} variant={product === "hoodie" ? "secondary" : "ghost"} size="sm" onClick={() => setProduct("hoodie")} className="rounded-full"><HoodieIcon className="size-4" />{t("Hoodie")}</Button>
       </div>
 
       {/* left HUD */}
@@ -371,7 +400,7 @@ export function Configurator() {
         <div className="border-t border-border px-3 py-1.5 text-center font-mono text-[9px] text-muted-foreground">{t("3D model \u201CMaterials Variants Shoe\u201D \u00A9 Shopify \u00B7")}{" "}
           <a className="underline hover:text-foreground" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{t("CC BY 4.0")}</a>
         </div>
-      </section> : <TShirtControls build={tshirt} onChange={setTShirt} />}
+      </section> : product === "tshirt" ? <TShirtControls garment={TSHIRT_GARMENT} build={tshirt} onChange={setTShirt} /> : <TShirtControls garment={HOODIE_GARMENT} build={hoodie} onChange={setHoodie} />}
 
       {guideStep !== null && <Guide step={guideStep} onStep={setGuideStep} onClose={closeGuide}/>}
 

@@ -35,3 +35,4 @@ use the editor.
 - The build state is shared via the URL hash `#b=<code>`.
 - Website language uses LanguageProvider with a shared translation dictionary in aero-language.ts; language switches preserve configurator state and persist only the preference. All price displays use formatPrice, while numeric pricing rules stay currency-independent.
 - Light/dark theme: light is the default (`:root` tokens in src/styles.css); the `.dark` class on <html> switches to dark, and the choice is saved in localStorage "aero-theme" and re-applied before paint by an inline script in the root shell. The 3D canvas is transparent so the page background shows through.
+- T-shirt and hoodie share TShirtScene (modelUrl/color/roughness props) and TShirtControls (a GarmentDef prop); each garment's rules live in its own pure src/lib/<garment>-config.ts and its build rides in its own hash param (`t`, `h`) — add new garments the same way, not by forking the components.

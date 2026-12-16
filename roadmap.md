@@ -8,3 +8,4 @@
 - [ ] Display all prices in TND, keeping the existing amounts (confirmed by user).
 - [x] Add a configurable 3D T-shirt and a sneaker/T-shirt switch that preserves both designs.
 - [x] T-shirt tech: fabrics (with surcharges), plain-words specs, gauges.
+- [x] Add a configurable 3D hoodie (149 TND start, confirmed) to the product switch.
